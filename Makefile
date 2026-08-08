@@ -5,6 +5,7 @@
 # ============================================================================
 
 COMPOSE_FILE ?= docker-compose.yml
+BACKUP_DIR ?= backups
 
 .PHONY: help backup-db migrate up down restart logs logs-backend logs-db shell-backend shell-db deploy
 
@@ -12,13 +13,13 @@ help: ## Mostrar esta ayuda
 	@echo "Comandos disponibles (compose: $(COMPOSE_FILE)):"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
-backup-db: ## Crear backup de la base de datos (formato custom con timestamp)
+backup-db: ## Crear backup de la base de datos (formato custom con timestamp). Override: BACKUP_DIR=<ruta>
 	@echo "🔄 Creando backup (formato custom) de la base de datos..."
-	@mkdir -p backups
+	@mkdir -p $(BACKUP_DIR)
 	@TIMESTAMP=$$(date +%Y%m%d_%H%M%S); \
 	DB_NAME=$$(docker compose -f $(COMPOSE_FILE) exec -T postgres printenv POSTGRES_DB 2>/dev/null | tr -d '\r\n' || echo "expensivo_db"); \
 	DB_USER=$$(docker compose -f $(COMPOSE_FILE) exec -T postgres printenv POSTGRES_USER 2>/dev/null | tr -d '\r\n' || echo "expensivo_user"); \
-	BACKUP_FILE="backups/$${DB_NAME}_$${TIMESTAMP}.dump"; \
+	BACKUP_FILE="$(BACKUP_DIR)/$${DB_NAME}_$${TIMESTAMP}.dump"; \
 	echo "📦 Backup: $$BACKUP_FILE"; \
 	echo "📊 Base de datos: $$DB_NAME | Usuario: $$DB_USER"; \
 	docker compose -f $(COMPOSE_FILE) exec -T postgres pg_dump -U $$DB_USER -d $$DB_NAME -F c -f "/tmp/backup.dump"; \
