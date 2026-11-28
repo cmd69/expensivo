@@ -1,7 +1,10 @@
 # ============================================================================
 # Docker Compose - Expensivo
 # ============================================================================
-# Imágenes: cmd69/expensivo-backend:latest, cmd69/expensivo-frontend:latest
+# Imágenes: cmd69/expensivo-backend:${EXPENSIVO_TAG}, cmd69/expensivo-frontend:${EXPENSIVO_TAG}
+# EXPENSIVO_TAG: tag de versión (sha7 del commit de expensivo-dev). Lo fija el job
+# Deploy (EXPENSIVO_TAG=<sha7> make deploy) para no depender de :latest. Sin la
+# variable (make up / make deploy a mano) se usa :latest. No ponerlo en .env.
 # ============================================================================
 
 services:
@@ -28,7 +31,7 @@ services:
     restart: unless-stopped
 
   backend:
-    image: cmd69/expensivo-backend:latest
+    image: cmd69/expensivo-backend:${EXPENSIVO_TAG:-latest}
     container_name: expensivo-backend
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-expensivo_user}:${POSTGRES_PASSWORD:-expensivo_password}@postgres:5432/${POSTGRES_DB:-expensivo_db}
@@ -87,7 +90,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: cmd69/expensivo-frontend:latest
+    image: cmd69/expensivo-frontend:${EXPENSIVO_TAG:-latest}
     container_name: expensivo-frontend
     environment:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}

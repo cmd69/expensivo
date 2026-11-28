@@ -23,6 +23,7 @@ Al mergear a `production` en expensivo-dev, el workflow *Production* corre en el
 
 Consecuencias:
 - Commitear y pushear los cambios a ficheros versionados: si un cambio local choca con lo que trae `origin/main`, el `git pull --ff-only` del deploy falla.
+- El deploy fija la versión con `EXPENSIVO_TAG=<sha7>` (ver cabecera de `docker-compose.yml`): `docker compose ps` muestra qué versión corre. Un `make up`/`make deploy` a mano sin la variable usa `:latest`.
 - No renombrar targets `backup-db` / `deploy` del Makefile ni mover esta carpeta sin actualizar `PROD_DIR` en `.github/workflows/production.yml` de expensivo-dev.
 
 ## Arrancar
@@ -63,6 +64,6 @@ docker compose exec backend <cmd>     # cualquier comando
 [NN] TYPE(scope): descripción breve
 ```
 
-- `[NN]` secuencial por repo (último: `[11]`, siguiente: `[12]`)
+- `[NN]` secuencial por repo (último: `[12]`, siguiente: `[13]`)
 - Tipos: `FEAT` `FIX` `DOCS` `REFACTOR` `CHORE` `TEST` `CI` `INFRA` `STYLE`
 - Guía completa: `~/.agent/CODING.md`
