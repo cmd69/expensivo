@@ -12,10 +12,18 @@ Instancia de **producción** del gestor de gastos. Usa imágenes pre-construidas
 
 ## Relación prod/dev
 
-- **Repo prod (este):** `~/homelab/docker/expensivo/`
-- **Repo dev:** `~/homelab/docker/expensivo-dev/` — código fuente aquí
+- **Repo prod (este): expensivo** — `/opt/docker/alkustom/expensivo/` (GitHub `cmd69/expensivo`, público). Fetch por HTTPS, push por SSH.
+- **Repo dev: expensivo-dev** — `/opt/docker/alkustom/expensivo-dev/` (GitHub `cmd69/expense_manager`, privado) — código fuente aquí
 
 **Para desarrollo, usar siempre `expensivo-dev`.** Este repo solo despliega.
+
+## Deploy automático
+
+Al mergear a `production` en expensivo-dev, el workflow *Production* corre en el runner self-hosted `expensivo` (label `aldocker`), que está en esta misma VM. Construye y sube las imágenes a Docker Hub y luego, **en esta carpeta**, ejecuta `git pull --ff-only`, `make backup-db`, `make deploy` y espera a que el backend esté healthy. No hay SSH ni secrets en GitHub. Setup del runner: `/opt/docker/infra/maquinas/140/github-runner/`.
+
+Consecuencias:
+- Commitear y pushear los cambios a ficheros versionados: si un cambio local choca con lo que trae `origin/main`, el `git pull --ff-only` del deploy falla.
+- No renombrar targets `backup-db` / `deploy` del Makefile ni mover esta carpeta sin actualizar `PROD_DIR` en `.github/workflows/production.yml` de expensivo-dev.
 
 ## Arrancar
 
@@ -55,6 +63,6 @@ docker compose exec backend <cmd>     # cualquier comando
 [NN] TYPE(scope): descripción breve
 ```
 
-- `[NN]` secuencial por repo (último: `[06]`, siguiente: `[07]`)
+- `[NN]` secuencial por repo (último: `[11]`, siguiente: `[12]`)
 - Tipos: `FEAT` `FIX` `DOCS` `REFACTOR` `CHORE` `TEST` `CI` `INFRA` `STYLE`
 - Guía completa: `~/.agent/CODING.md`
