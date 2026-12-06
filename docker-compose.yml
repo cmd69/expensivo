@@ -55,6 +55,14 @@ services:
       TRICOUNT_ENABLED: ${TRICOUNT_ENABLED:-false}
       TRICOUNT_AUTO_SYNC: ${TRICOUNT_AUTO_SYNC:-false}
       TRICOUNT_SYNC_INTERVAL_DAYS: ${TRICOUNT_SYNC_INTERVAL_DAYS:-5}
+
+      # OIDC con authentik (docs/OIDC.md de expensivo-dev). Sin OIDC_ENABLED=true solo hay login con contraseña
+      OIDC_ENABLED: ${OIDC_ENABLED:-false}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_REDIRECT_URI: ${OIDC_REDIRECT_URI:-}
+      OIDC_PROVIDER_NAME: ${OIDC_PROVIDER_NAME:-authentik}
     volumes:
       - backend_data:/app/data
     ports:
